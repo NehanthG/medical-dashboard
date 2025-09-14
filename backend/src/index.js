@@ -1,0 +1,33 @@
+import express from "express"
+import cors from "cors"
+const app = express();
+const PORT =5002;
+import authRoutes from "./routes/auth.routes.js"
+import uploadRoutes from "./routes/pdf.routes.js"
+// import appointmentRoutes from "./routes/appointment.routes.js"
+import {connectDB} from "./lib/db.js"
+import dotenv from "dotenv" 
+dotenv.config();
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.use(cors(
+    {
+    origin: "http://localhost:5173",  // your frontend URL
+    credentials: true,  
+    }
+));
+app.use('/api/user',authRoutes)
+app.use('/api/user',uploadRoutes)
+// app.use('/api/user',appointmentRoutes)
+
+
+app.get('/',(req,res)=>{
+    res.send("Hellow World")
+})
+
+app.listen(PORT, () =>{ console.log(`Server running on port ${PORT}`)
+
+connectDB();
+});
