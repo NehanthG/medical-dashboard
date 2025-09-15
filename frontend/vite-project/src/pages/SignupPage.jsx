@@ -1,8 +1,8 @@
-import React, { useState, } from "react";
+import React, { useState } from "react";
 import { useAuthStore } from "../stores/useAuthStore";
 import toast from "react-hot-toast";
-import { useNavigate , Link } from "react-router-dom";
-import { User, Mail, Phone, Lock } from "lucide-react";
+import { useNavigate, Link } from "react-router-dom";
+import { User, Mail, Phone, Lock, Calendar } from "lucide-react";
 
 export default function SignupPage() {
   const navigate = useNavigate();
@@ -11,14 +11,15 @@ export default function SignupPage() {
     email: "",
     password: "",
     phoneNumber: "",
+    dateOfBirth: "", // ✅ added
   });
 
   const { signup, isSigningUp } = useAuthStore();
 
   const validateForm = () => {
-    const { fullName, email, password, phoneNumber } = formData;
+    const { fullName, email, password, phoneNumber, dateOfBirth } = formData;
 
-    if (!fullName || !email || !password || !phoneNumber) {
+    if (!fullName || !email || !password || !phoneNumber || !dateOfBirth) {
       return toast.error("All fields are required");
     }
     if (password.length < 6) {
@@ -32,12 +33,12 @@ export default function SignupPage() {
     return true;
   };
 
-  const handleSubmit = async(e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const success = validateForm();
     if (success) {
-      await signup(formData);
-      navigate("/")
+      const nav = await signup(formData);
+      if (nav) navigate("/");
     }
   };
 
@@ -45,7 +46,6 @@ export default function SignupPage() {
     <div className="container mt-5" style={{ maxWidth: "500px" }}>
       <h2 className="mb-4 text-center">Sign Up</h2>
       <form className="border p-4 rounded shadow-sm bg-light" onSubmit={handleSubmit}>
-        
         {/* Full Name */}
         <div className="mb-3 position-relative">
           <label htmlFor="fullName" className="form-label">Full Name</label>
@@ -89,7 +89,7 @@ export default function SignupPage() {
         </div>
 
         {/* Phone Number */}
-        <div className="mb-4 position-relative">
+        <div className="mb-3 position-relative">
           <label htmlFor="phoneNumber" className="form-label">Phone Number</label>
           <Phone className="position-absolute" style={{ top: "38px", left: "10px", color: "#6c757d" }} size={20} />
           <input
@@ -102,12 +102,25 @@ export default function SignupPage() {
           />
         </div>
 
+        {/* Date of Birth */}
+        <div className="mb-4 position-relative">
+          <label htmlFor="dateOfBirth" className="form-label">Date of Birth</label>
+          <Calendar className="position-absolute" style={{ top: "38px", left: "10px", color: "#6c757d" }} size={20} />
+          <input
+            type="date"
+            id="dateOfBirth"
+            className="form-control ps-5"
+            value={formData.dateOfBirth}
+            onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })}
+          />
+        </div>
+
         <button type="submit" className="btn btn-primary w-100" disabled={isSigningUp}>
           {isSigningUp ? "Signing Up..." : "Sign Up"}
         </button>
 
-        <div>
-          <p>Already have an Account?{""} <Link to="/login">Login</Link></p>
+        <div className="mt-3 text-center">
+          <p>Already have an account? <Link to="/login">Login</Link></p>
         </div>
       </form>
     </div>

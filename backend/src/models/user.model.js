@@ -24,6 +24,10 @@ const userSchema = new mongoose.Schema({
     profilePic:{
         type:String,
         default:""
+    },
+    dateOfBirth:{
+        type:Date,
+        required:true
     }
     
 },{

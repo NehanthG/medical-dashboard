@@ -1,12 +1,13 @@
 import User from "../models/user.model.js"
 import bcrypt from "bcryptjs"
 import generateToken from "../lib/utils.js"
+import cloudinary from "../lib/cloudinary.js"
 export const signup= async(req,res)=>{
     console.log(req.body);
     
-    const {fullName,email,password,phoneNumber} = req.body
+    const {fullName,email,password,phoneNumber,dateOfBirth} = req.body
     try {
-         if (!fullName || !email || !password) {
+         if (!fullName || !email || !password||!phoneNumber||!dateOfBirth) {
             return res.status(400).json({ message: "All fields are required" })
         }
         if (password.length < 6) {
@@ -23,7 +24,8 @@ export const signup= async(req,res)=>{
             fullName,
             email,
             password: hashedPassword,
-            phoneNumber
+            phoneNumber,
+            dateOfBirth
         })
         
         if(newUser){
@@ -58,8 +60,15 @@ export const login = (async (req, res) => {
             return res.status(400).send({ message: "Invalid credentials" })
         }
         else {
-            generateToken(user._id, res)
-            res.status(200).json({ message: "Login successful" })
+             generateToken(user._id, res)
+            res.status(200).json({
+                 _id: user._id,
+                fullName: user.fullName,
+                email: user.email,
+                profilePic: user.profilePic,
+                phoneNumber: user.phoneNumber,
+                dateOfBirth:user.dateOfBirth}
+            )
         }
 
     } catch (error) {
@@ -76,6 +85,30 @@ export const logout = ((req, res) => {
     } catch (error) {
         console.log(error.message);
         res.status(500).json({ message: "Server error" })
+    }
+})
+
+export const updateProfile = (async(req, res) => {
+    try {
+        const {fullName,email,phoneNumber,dateOfBirth,profilePic}=req.body;
+        const userId = req.user._id;
+        const user = await User.findById(userId);
+        if(!user){
+            return res.status(404).json({message:"User not found"});
+        }
+
+        // if(!profilePic){
+        //     return res.status(400).json({message:"Profile picture is required"});
+        // }
+        const uploadResponce =await cloudinary.uploader.upload(profilePic);
+        const updatedUser = await User.findByIdAndUpdate(userId,{profilePic:uploadResponce.secure_url
+        ,fullName,email,phoneNumber,dateOfBirth
+        },{new:true});
+
+        res.status(200).json(updatedUser)
+    } catch (error) {
+        console.log("Error in updateProfile controller", error.message);
+        res.status(500).json({ message: "Internal Server Error" });
     }
 })
 

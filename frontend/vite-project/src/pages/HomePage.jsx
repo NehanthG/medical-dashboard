@@ -1,7 +1,14 @@
 import React from 'react'
 
+
+
 export default function HomePage() {
+
   return (
-    <div>HomePage</div>
+    <div>
+      
+      <p>Home Page</p>
+      
+    </div>
   )
 }
